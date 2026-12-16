@@ -25,6 +25,18 @@ npm install
 npx expo start
 ```
 
+### Testing on a physical phone
+
+The app finds the API on the same machine that serves the Expo bundle, so the
+API has to listen on your local network:
+
+```bash
+dotnet run --project api/Spotter.Api --launch-profile lan
+```
+
+Your phone and computer must be on the same Wi-Fi, and Windows Firewall must allow
+port 5183. To point the app somewhere else, set `EXPO_PUBLIC_API_URL` in `mobile/.env`.
+
 ## Tests
 
 ```bash

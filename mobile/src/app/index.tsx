@@ -1,62 +1,134 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
+import { PlaceCard } from '@/components/place-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useCurrentLocation } from '@/hooks/use-current-location';
+import { fetchNearbyPlaces, type Place } from '@/lib/api';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const RADIUS_KM = 10;
+
+type PlacesState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; places: Place[] }
+  | { status: 'error'; message: string };
+
+export default function ExploreScreen() {
+  const location = useCurrentLocation();
+  const [places, setPlaces] = useState<PlacesState>({ status: 'idle' });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const coords = location.status === 'loading' ? null : location.coords;
+  const latitude = coords?.latitude;
+  const longitude = coords?.longitude;
+
+  useEffect(() => {
+    if (latitude == null || longitude == null) return;
+
+    const controller = new AbortController();
+    setPlaces({ status: 'loading' });
+    fetchNearbyPlaces({ latitude, longitude }, RADIUS_KM, controller.signal)
+      .then((result) => setPlaces({ status: 'success', places: result }))
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setPlaces({
+          status: 'error',
+          message: error instanceof Error ? error.message : 'Something went wrong.',
+        });
+      });
+
+    return () => controller.abort();
+  }, [latitude, longitude, reloadKey]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+        <View style={styles.header}>
+          <ThemedText type="subtitle">Explore</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Places to train within {RADIUS_KM} km
+          </ThemedText>
+        </View>
+
+        {location.status === 'denied' && (
+          <Banner
+            text="Location is off, so we're showing places around central Buenos Aires."
+            actionLabel={location.canAskAgain ? 'Allow location' : 'Open settings'}
+            onAction={() => (location.canAskAgain ? location.retry() : Linking.openSettings())}
+          />
+        )}
+        {location.status === 'error' && (
+          <Banner
+            text="We couldn't get your location. Showing central Buenos Aires."
+            actionLabel="Try again"
+            onAction={location.retry}
+          />
+        )}
+
+        <PlacesList state={places} onRetry={() => setReloadKey((k) => k + 1)} />
+      </SafeAreaView>
+    </ThemedView>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Hola Spotter
-          </ThemedText>
-        </ThemedView>
+function PlacesList({ state, onRetry }: { state: PlacesState; onRetry: () => void }) {
+  if (state.status === 'idle' || state.status === 'loading') {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
 
-        <ThemedText type="code" style={styles.code}>
-          get started
+  if (state.status === 'error') {
+    return (
+      <View style={styles.centered}>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
+          {state.message}
         </ThemedText>
+        <Pressable onPress={onRetry} accessibilityRole="button">
+          <ThemedText type="linkPrimary">Try again</ThemedText>
+        </Pressable>
+      </View>
+    );
+  }
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+  return (
+    <FlatList
+      data={state.places}
+      keyExtractor={(place) => place.id}
+      renderItem={({ item }) => <PlaceCard place={item} />}
+      contentContainerStyle={styles.listContent}
+      ListEmptyComponent={
+        <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
+          No places nearby yet.
+        </ThemedText>
+      }
+    />
+  );
+}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
+function Banner({
+  text,
+  actionLabel,
+  onAction,
+}: {
+  text: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <ThemedView type="backgroundSelected" style={styles.banner}>
+      <ThemedText type="small" style={styles.bannerText}>
+        {text}
+      </ThemedText>
+      <Pressable onPress={onAction} accessibilityRole="button">
+        <ThemedText type="linkPrimary">{actionLabel}</ThemedText>
+      </Pressable>
     </ThemedView>
   );
 }
@@ -64,35 +136,39 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
     flexDirection: 'row',
+    justifyContent: 'center',
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
     maxWidth: MaxContentWidth,
+    paddingHorizontal: Spacing.three,
+    gap: Spacing.three,
   },
-  heroSection: {
+  header: {
+    // On web the tab bar floats over the top of the screen.
+    paddingTop: Platform.OS === 'web' ? Spacing.six + Spacing.four : Spacing.three,
+    gap: Spacing.one,
+  },
+  banner: {
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
+    gap: Spacing.one,
+  },
+  bannerText: {
+    flexShrink: 1,
+  },
+  listContent: {
+    gap: Spacing.two,
+    paddingBottom: BottomTabInset + Spacing.four,
+  },
+  centered: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    gap: Spacing.two,
   },
-  title: {
+  centerText: {
     textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
   },
 });
