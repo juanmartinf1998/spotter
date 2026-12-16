@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -10,21 +10,29 @@ const KIND_LABEL: Record<Place['kind'], string> = {
   PublicSpace: 'Public space',
 };
 
-export function PlaceCard({ place }: { place: Place }) {
+type Props = {
+  place: Place;
+  selected?: boolean;
+  onPress?: () => void;
+};
+
+export function PlaceCard({ place, selected = false, onPress }: Props) {
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <View style={styles.header}>
-        <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
-          {place.name}
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button">
+      <ThemedView type={selected ? 'backgroundSelected' : 'backgroundElement'} style={styles.card}>
+        <View style={styles.header}>
+          <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
+            {place.name}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {formatDistance(place.distanceMeters)}
+          </ThemedText>
+        </View>
+        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          {KIND_LABEL[place.kind]} · {place.address}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {formatDistance(place.distanceMeters)}
-        </ThemedText>
-      </View>
-      <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-        {KIND_LABEL[place.kind]} · {place.address}
-      </ThemedText>
-    </ThemedView>
+      </ThemedView>
+    </Pressable>
   );
 }
 

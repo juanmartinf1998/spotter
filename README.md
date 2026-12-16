@@ -37,6 +37,25 @@ dotnet run --project api/Spotter.Api --launch-profile lan
 Your phone and computer must be on the same Wi-Fi, and Windows Firewall must allow
 port 5183. To point the app somewhere else, set `EXPO_PUBLIC_API_URL` in `mobile/.env`.
 
+## Google Maps
+
+The Explore map uses Google Maps through `react-native-maps`. The key is read from an
+environment variable and never committed.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and link a billing account.
+2. Enable **Maps SDK for Android** and **Maps SDK for iOS**.
+3. Create an API key and restrict it to those two APIs.
+4. Copy `mobile/.env.example` to `mobile/.env.local` and set `GOOGLE_MAPS_API_KEY`.
+5. Build a development client, since Expo Go can't load the key:
+
+```bash
+cd mobile
+npx expo run:android        # needs Android Studio, or
+npx eas-cli@latest build --profile development --platform android
+```
+
+On web the map is hidden and Explore shows the list only.
+
 ## Tests
 
 ```bash

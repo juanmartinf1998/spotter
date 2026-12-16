@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Linking,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceCard } from '@/components/place-card';
+import { isMapSupported, PlacesMap } from '@/components/places-map';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -21,6 +30,7 @@ export default function ExploreScreen() {
   const location = useCurrentLocation();
   const [places, setPlaces] = useState<PlacesState>({ status: 'idle' });
   const [reloadKey, setReloadKey] = useState(0);
+  const [focusedPlaceId, setFocusedPlaceId] = useState<string | null>(null);
 
   const coords = location.status === 'loading' ? null : location.coords;
   const latitude = coords?.latitude;
@@ -69,13 +79,37 @@ export default function ExploreScreen() {
           />
         )}
 
-        <PlacesList state={places} onRetry={() => setReloadKey((k) => k + 1)} />
+        {isMapSupported && coords && (
+          <View style={styles.mapContainer}>
+            <PlacesMap
+              center={coords}
+              places={places.status === 'success' ? places.places : []}
+              showsUserLocation={location.status === 'granted'}
+              focusedPlaceId={focusedPlaceId}
+              onSelectPlace={(place) => setFocusedPlaceId(place.id)}
+            />
+          </View>
+        )}
+
+        <PlacesList
+          state={places}
+          focusedPlaceId={focusedPlaceId}
+          onSelectPlace={(place) => setFocusedPlaceId(place.id)}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
       </SafeAreaView>
     </ThemedView>
   );
 }
 
-function PlacesList({ state, onRetry }: { state: PlacesState; onRetry: () => void }) {
+type PlacesListProps = {
+  state: PlacesState;
+  focusedPlaceId: string | null;
+  onSelectPlace: (place: Place) => void;
+  onRetry: () => void;
+};
+
+function PlacesList({ state, focusedPlaceId, onSelectPlace, onRetry }: PlacesListProps) {
   if (state.status === 'idle' || state.status === 'loading') {
     return (
       <View style={styles.centered}>
@@ -101,7 +135,13 @@ function PlacesList({ state, onRetry }: { state: PlacesState; onRetry: () => voi
     <FlatList
       data={state.places}
       keyExtractor={(place) => place.id}
-      renderItem={({ item }) => <PlaceCard place={item} />}
+      renderItem={({ item }) => (
+        <PlaceCard
+          place={item}
+          selected={item.id === focusedPlaceId}
+          onPress={() => onSelectPlace(item)}
+        />
+      )}
       contentContainerStyle={styles.listContent}
       ListEmptyComponent={
         <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
@@ -149,6 +189,11 @@ const styles = StyleSheet.create({
     // On web the tab bar floats over the top of the screen.
     paddingTop: Platform.OS === 'web' ? Spacing.six + Spacing.four : Spacing.three,
     gap: Spacing.one,
+  },
+  mapContainer: {
+    height: '38%',
+    borderRadius: Spacing.three,
+    overflow: 'hidden',
   },
   banner: {
     padding: Spacing.three,
