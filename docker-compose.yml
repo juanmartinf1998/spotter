@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: spotter-db
+    environment:
+      POSTGRES_USER: spotter
+      POSTGRES_PASSWORD: spotter_dev
+      POSTGRES_DB: spotter
+    ports:
+      - "5432:5432"
+    volumes:
+      - spotter-data:/var/lib/postgresql/data
+
+volumes:
+  spotter-data:

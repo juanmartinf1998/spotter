@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/api/">
+    <Project Path="api/Spotter.Api.Tests/Spotter.Api.Tests.csproj" />
+    <Project Path="api/Spotter.Api/Spotter.Api.csproj" />
+  </Folder>
+</Solution>
