@@ -63,6 +63,12 @@ docker compose up -d   # tests run against the real database
 dotnet test
 ```
 
+## Auth
+
+The API issues its own JWTs. Development uses the key in `appsettings.Development.json`;
+in any other environment set a long random key with the `Jwt__SigningKey` environment variable.
+On the phone the token lives in SecureStore; on web, in `localStorage`.
+
 ## Database migrations
 
 ```bash

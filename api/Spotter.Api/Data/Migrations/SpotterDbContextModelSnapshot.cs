@@ -18,7 +18,7 @@ namespace Spotter.Api.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
@@ -243,6 +243,106 @@ namespace Spotter.Api.Data.Migrations
                             Kind = "PublicSpace",
                             Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-58.4497 -34.587)"),
                             Name = "Parque Los Andes",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000001"),
+                            Address = "Av. Emilio Civit y Av. Boulogne Sur Mer, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8619 -32.8886)"),
+                            Name = "Parque General San Martín (Portones)",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000002"),
+                            Address = "Av. Libertador, Parque General San Martín, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.875 -32.8925)"),
+                            Name = "Lago del Parque San Martín",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000003"),
+                            Address = "Parque General San Martín, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8907 -32.8916)"),
+                            Name = "Cerro de la Gloria",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000004"),
+                            Address = "Patricias Mendocinas y Espejo, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8458 -32.8894)"),
+                            Name = "Plaza Independencia",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000005"),
+                            Address = "Montevideo y 9 de Julio, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8415 -32.8931)"),
+                            Name = "Plaza España",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000006"),
+                            Address = "Montevideo y Patricias Mendocinas, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8409 -32.8858)"),
+                            Name = "Plaza Italia",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000007"),
+                            Address = "Gutiérrez y 25 de Mayo, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8475 -32.8853)"),
+                            Name = "Plaza Chile",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000008"),
+                            Address = "España y Gutiérrez, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8382 -32.8889)"),
+                            Name = "Plaza San Martín",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000009"),
+                            Address = "Av. Mitre y Av. Las Heras, Mendoza",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.845 -32.879)"),
+                            Name = "Parque Central",
+                            Status = "Approved"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b6c5f6e-0002-4000-8000-000000000010"),
+                            Address = "Perito Moreno y Rivadavia, Godoy Cruz",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Kind = "PublicSpace",
+                            Location = (NetTopologySuite.Geometries.Point)new NetTopologySuite.IO.WKTReader().Read("SRID=4326;POINT (-68.8445 -32.9268)"),
+                            Name = "Plaza Departamental de Godoy Cruz",
                             Status = "Approved"
                         });
                 });

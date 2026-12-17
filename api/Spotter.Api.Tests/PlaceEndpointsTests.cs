@@ -5,7 +5,7 @@ using Spotter.Api.Features.Places;
 
 namespace Spotter.Api.Tests;
 
-// Uses the seeded Buenos Aires places from the initial migration.
+// Uses the seeded Buenos Aires and Mendoza places from the migrations.
 public class PlaceEndpointsTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -38,6 +38,21 @@ public class PlaceEndpointsTests(WebApplicationFactory<Program> factory)
 
         Assert.NotNull(places);
         Assert.Single(places);
+    }
+
+    [Fact]
+    public async Task Get_Nearby_In_Mendoza_Returns_Only_Mendoza_Places()
+    {
+        var client = factory.CreateClient();
+
+        // Plaza Independencia, Mendoza
+        var places = await client.GetFromJsonAsync<List<PlaceDto>>(
+            "/places?lat=-32.8894&lng=-68.8458&radiusKm=10");
+
+        Assert.NotNull(places);
+        Assert.Equal("Plaza Independencia", places[0].Name);
+        Assert.Equal(10, places.Count);
+        Assert.All(places, p => Assert.InRange(p.Latitude, -33.0, -32.8));
     }
 
     [Fact]

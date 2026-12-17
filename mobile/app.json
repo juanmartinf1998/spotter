@@ -45,6 +45,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "hasGoogleMapsKey": false,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ed431575-c984-4318-9ece-d2560015ba5a"
+      }
+    },
+    "owner": "tinchomaz"
   }
 }
