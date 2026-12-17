@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -86,7 +87,7 @@ export default function ExploreScreen() {
               places={places.status === 'success' ? places.places : []}
               showsUserLocation={location.status === 'granted'}
               focusedPlaceId={focusedPlaceId}
-              onSelectPlace={(place) => setFocusedPlaceId(place.id)}
+              onSelectPlace={openPlace}
             />
           </View>
         )}
@@ -94,7 +95,10 @@ export default function ExploreScreen() {
         <PlacesList
           state={places}
           focusedPlaceId={focusedPlaceId}
-          onSelectPlace={(place) => setFocusedPlaceId(place.id)}
+          onSelectPlace={(place) => {
+            setFocusedPlaceId(place.id);
+            openPlace(place);
+          }}
           onRetry={() => setReloadKey((k) => k + 1)}
         />
       </SafeAreaView>
@@ -108,6 +112,10 @@ type PlacesListProps = {
   onSelectPlace: (place: Place) => void;
   onRetry: () => void;
 };
+
+function openPlace(place: Place) {
+  router.push({ pathname: '/places/[id]', params: { id: place.id } });
+}
 
 function PlacesList({ state, focusedPlaceId, onSelectPlace, onRetry }: PlacesListProps) {
   if (state.status === 'idle' || state.status === 'loading') {

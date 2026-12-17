@@ -134,6 +134,93 @@ export function fetchMe(token: string): Promise<User> {
   return request<User>('/me', { token });
 }
 
+export function fetchPlace(id: string, signal?: AbortSignal): Promise<Place> {
+  return getJson<Place>(`/places/${id}`, signal);
+}
+
+export type Person = { id: string; displayName: string; level: Level };
+
+export type PlacePerson = Person & {
+  disciplines: string[];
+  sessionCount: number;
+  sameLevel: boolean;
+  sharedDisciplines: string[];
+};
+
+export type SessionSummary = {
+  id: string;
+  placeId: string;
+  placeName: string;
+  discipline: string;
+  startsAt: string;
+  durationMin: number;
+  level: Level | null;
+  capacity: number;
+  participantCount: number;
+  isJoined: boolean;
+  isOrganizer: boolean;
+};
+
+export type SessionDetail = {
+  id: string;
+  placeId: string;
+  placeName: string;
+  placeAddress: string;
+  discipline: string;
+  startsAt: string;
+  durationMin: number;
+  level: Level | null;
+  capacity: number;
+  description: string | null;
+  organizer: Person;
+  participants: Person[];
+  isJoined: boolean;
+  isOrganizer: boolean;
+  isCancelled: boolean;
+};
+
+export type CreateSessionInput = {
+  placeId: string;
+  disciplineId: number;
+  startsAt: string;
+  durationMin: number;
+  level: Level | null;
+  capacity: number;
+  description: string | null;
+};
+
+export function fetchPlacePeople(token: string, placeId: string, signal?: AbortSignal) {
+  return request<PlacePerson[]>(`/places/${placeId}/people`, { token, signal });
+}
+
+export function fetchPlaceSessions(token: string, placeId: string, signal?: AbortSignal) {
+  return request<SessionSummary[]>(`/places/${placeId}/sessions`, { token, signal });
+}
+
+export function fetchMySessions(token: string, signal?: AbortSignal) {
+  return request<SessionSummary[]>('/me/sessions', { token, signal });
+}
+
+export function fetchSession(token: string, id: string, signal?: AbortSignal) {
+  return request<SessionDetail>(`/sessions/${id}`, { token, signal });
+}
+
+export function createSession(token: string, input: CreateSessionInput) {
+  return request<SessionDetail>('/sessions', { method: 'POST', body: input, token });
+}
+
+export function joinSession(token: string, id: string) {
+  return request<SessionDetail>(`/sessions/${id}/join`, { method: 'POST', token });
+}
+
+export function leaveSession(token: string, id: string) {
+  return request<SessionDetail>(`/sessions/${id}/join`, { method: 'DELETE', token });
+}
+
+export function cancelSession(token: string, id: string) {
+  return request<void>(`/sessions/${id}`, { method: 'DELETE', token });
+}
+
 export function fetchDisciplines(signal?: AbortSignal): Promise<Discipline[]> {
   return getJson<Discipline[]>('/disciplines', signal);
 }

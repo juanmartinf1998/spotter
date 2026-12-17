@@ -9,6 +9,7 @@ using Spotter.Api.Domain;
 using Spotter.Api.Features.Auth;
 using Spotter.Api.Features.Disciplines;
 using Spotter.Api.Features.Places;
+using Spotter.Api.Features.Sessions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,9 +66,17 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseCors(DevCorsPolicy);
 
-    // In Development, apply pending migrations on startup.
+    // In Development, apply pending migrations on startup and add demo data.
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<SpotterDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<SpotterDbContext>();
+    db.Database.Migrate();
+    if (app.Configuration.GetValue<bool>("SeedDemoData"))
+    {
+        await DemoDataSeeder.SeedAsync(
+            db,
+            scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+            scope.ServiceProvider.GetRequiredService<TimeProvider>());
+    }
 }
 
 app.UseAuthentication();
@@ -78,8 +87,9 @@ app.MapHealthChecks("/health");
 app.MapPlaceEndpoints();
 app.MapAuthEndpoints();
 app.MapDisciplineEndpoints();
+app.MapSessionEndpoints();
 
-app.Run();
+await app.RunAsync();
 
 // Lets the test project spin up the API with WebApplicationFactory
 public partial class Program { }

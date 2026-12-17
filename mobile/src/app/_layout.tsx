@@ -29,6 +29,18 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="places/[id]"
+          options={{ headerShown: true, title: 'Place', headerBackTitle: 'Back' }}
+        />
+        <Stack.Screen
+          name="sessions/[id]"
+          options={{ headerShown: true, title: 'Session', headerBackTitle: 'Back' }}
+        />
+        <Stack.Screen
+          name="sessions/new"
+          options={{ headerShown: true, title: 'New session', presentation: 'modal' }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
